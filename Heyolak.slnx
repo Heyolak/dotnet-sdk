@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Heyolak/Heyolak.csproj" />
+  <Project Path="tests/Heyolak.Tests/Heyolak.Tests.csproj" />
+</Solution>

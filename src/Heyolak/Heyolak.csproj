@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- net10.0 is for unit tests of an app: every call there says the platform is unsupported. -->
+    <TargetFrameworks>net10.0;net10.0-ios;net10.0-tvos;net10.0-android</TargetFrameworks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
+    <Version>0.1.0</Version>
+    <PackageId>Heyolak</PackageId>
+    <Description>Heyolak for .NET MAUI, iOS, tvOS and Android. Device sign-in, entitlements, offerings, push and analytics.</Description>
+    <PackageProjectUrl>https://docs.heyolak.app</PackageProjectUrl>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/heyolak/dotnet-sdk</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IsApple Condition="$(TargetFramework.EndsWith('-ios')) Or $(TargetFramework.EndsWith('-tvos'))">true</IsApple>
+    <IsAndroid Condition="$(TargetFramework.EndsWith('-android'))">true</IsAndroid>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Platforms/**" />
+    <Compile Include="Platforms/Unsupported/**/*.cs" Condition="'$(IsApple)' != 'true' And '$(IsAndroid)' != 'true'" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <InternalsVisibleTo Include="Heyolak.Tests" />
+  </ItemGroup>
+
+  <!-- iOS and tvOS: the Swift SDK, built by build-native.sh. -->
+  <PropertyGroup Condition="'$(IsApple)' == 'true'">
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <IsBindingProject>true</IsBindingProject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- The binding generator writes no comments. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsApple)' == 'true'">
+    <Compile Include="Platforms/Apple/NativeBridge.cs" />
+    <ObjcBindingApiDefinition Include="Platforms/Apple/ApiDefinition.cs" />
+    <NativeReference Include="../../native/Heyolak.xcframework" Kind="Framework" />
+  </ItemGroup>
+
+  <!-- Android: the Kotlin SDK, built by build-native.sh. -->
+  <PropertyGroup Condition="'$(IsAndroid)' == 'true'">
+    <SupportedOSPlatformVersion>24</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsAndroid)' == 'true'">
+    <Compile Include="Platforms/Android/NativeBridge.cs" />
+    <AndroidLibrary Include="../../native/heyolak.aar" Bind="true" />
+    <TransformFile Include="Platforms/Android/Metadata.xml" />
+  </ItemGroup>
+
+</Project>
